@@ -8,7 +8,18 @@ module "karpenter" {
 
   cluster_name = module.eks.cluster_name
 
-  enable_v1_permissions           = true
+  enable_v1_permissions = true
+
+  # Karpenter 1.16 은 EC2NodeClass 를 지울 때 iam:ListInstanceProfiles 를 호출하는데
+  # eks 모듈 v20 의 기본 컨트롤러 정책에는 없다. 없으면 EC2NodeClass 삭제(정리 단계)가 끝나지 않는다.
+  iam_policy_statements = [
+    {
+      sid       = "KarpenterListInstanceProfiles"
+      actions   = ["iam:ListInstanceProfiles"]
+      resources = ["*"]
+    }
+  ]
+
   enable_pod_identity             = true
   create_pod_identity_association = true
 
