@@ -76,10 +76,12 @@ scheduler:
     annotations:
       eks.amazonaws.com/role-arn: ${PIPELINE_ROLE_ARN}
 workers:
-  kubernetes: # KubernetesExecutor 태스크 파드 (ServiceAccount: airflow-worker)
-    serviceAccount:
-      annotations:
-        eks.amazonaws.com/role-arn: ${PIPELINE_ROLE_ARN}
+  # KubernetesExecutor 태스크 파드가 쓰는 airflow-worker ServiceAccount.
+  # chart 1.22 에서 deprecated 표시가 붙었지만, workers.kubernetes.serviceAccount.create 를 따로 켜지 않으면
+  # airflow-worker SA 는 여전히 이 값으로 만들어진다. (workers.kubernetes.serviceAccount 만 쓰면 annotation 이 빠진다)
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: ${PIPELINE_ROLE_ARN}
   resources:
     requests:
       cpu: 500m

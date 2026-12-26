@@ -2,9 +2,11 @@
 nodeSelector:
   node-role: system
 
+# 차트 기본 limit(cpu 100m)보다 request 가 크면 설치가 실패하므로 limit 도 같이 지정한다
 resources:
   requests:
     cpu: 200m
     memory: 512Mi
   limits:
+    cpu: "1"
     memory: 1Gi

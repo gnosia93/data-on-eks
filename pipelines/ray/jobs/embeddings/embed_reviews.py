@@ -9,12 +9,17 @@ RAG 파이프라인의 "문서 → 청크 → 임베딩" 오프라인 단계에 
 """
 
 import argparse
+import sys
+import os
 import json
 import time
 
 import boto3
 import numpy as np
 import ray
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from job_runner import run  # noqa: E402
 
 # bge 계열은 "질의" 쪽에만 아래 instruction 을 붙이도록 권장한다.
 QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
@@ -144,4 +149,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run(main)

@@ -7,10 +7,15 @@ Spark 가 만든 curated/taxi 를 읽어
 """
 
 import argparse
+import sys
+import os
 
 import numpy as np
 import pandas as pd
 import ray
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from job_runner import run  # noqa: E402
 from ray.data.aggregate import Count, Mean, Sum
 
 TIME_OF_DAY_BINS = [-1, 5, 10, 15, 19, 23]
@@ -71,4 +76,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run(main)

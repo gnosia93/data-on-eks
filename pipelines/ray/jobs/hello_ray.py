@@ -8,6 +8,7 @@ import socket
 
 import numpy as np
 import ray
+from job_runner import run
 
 
 def square(batch: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
@@ -30,4 +31,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run(main)

@@ -8,6 +8,8 @@
 """
 
 import argparse
+import sys
+import os
 import json
 import time
 
@@ -15,6 +17,9 @@ import boto3
 import numpy as np
 import pandas as pd
 import ray
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from job_runner import run  # noqa: E402
 
 FEATURES = [
     "trip_distance",
@@ -146,4 +151,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run(main)
