@@ -32,9 +32,9 @@ module "vpc" {
   private_subnets = [for i, _ in local.azs : cidrsubnet(var.vpc_cidr, 3, i)]
   public_subnets  = [for i, _ in local.azs : cidrsubnet(var.vpc_cidr, 8, 200 + i)]
 
-  enable_nat_gateway     = true
-  single_nat_gateway     = false
-  one_nat_gateway_per_az = true
+  # NAT Gateway 1개 (EIP 1개). 계정 기본 EIP 쿼터가 리전당 5개라서 AZ 별 NAT 를 쓰면 쿼터에 걸리기 쉽다.
+  enable_nat_gateway = true
+  single_nat_gateway = true
 
   public_subnet_tags = {
     "kubernetes.io/role/elb" = 1

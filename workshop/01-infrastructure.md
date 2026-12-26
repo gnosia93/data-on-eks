@@ -53,7 +53,7 @@ terraform apply          # 약 20~25분
 
 | 파일 | 리소스 |
 |---|---|
-| `main.tf` | VPC (3 AZ, AZ 별 NAT), EKS 클러스터, 시스템 노드 그룹 m6i.2xlarge × 3, EBS CSI 애드온 |
+| `main.tf` | VPC (3 AZ, NAT Gateway 1개), EKS 클러스터, 시스템 노드 그룹 m6i.2xlarge × 3, EBS CSI 애드온 |
 | `karpenter.tf` | Karpenter 컨트롤러 IAM(Pod Identity), 인터럽션 SQS, 노드 IAM Role, Karpenter Helm 릴리스 |
 | `data.tf` | S3 데이터 버킷, ECR 저장소 3개(spark, ray, ray-gpu), 파이프라인 IRSA Role |
 
