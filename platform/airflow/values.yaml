@@ -1,0 +1,99 @@
+# apache-airflow/airflow Helm values (Airflow 3.x)
+# envsubst: ${AWS_REGION} ${DATA_BUCKET} ${PIPELINE_ROLE_ARN} ${SPARK_IMAGE} ${RAY_IMAGE} ${RAY_GPU_IMAGE} ${GIT_REPO_URL} ${GIT_BRANCH}
+
+executor: KubernetesExecutor
+
+# 모든 Airflow 컴포넌트는 시스템 노드에 둔다.
+nodeSelector:
+  node-role: system
+
+# 내장 bitnami postgresql 대신 platform/airflow/postgres.yaml 을 사용
+postgresql:
+  enabled: false
+
+data:
+  metadataConnection:
+    user: airflow
+    pass: airflow
+    protocol: postgresql
+    host: airflow-postgres.airflow.svc.cluster.local
+    port: 5432
+    db: airflow
+    sslmode: disable
+
+# DAG 는 워크샵 저장소(fork)에서 git-sync 로 가져온다.
+dags:
+  persistence:
+    enabled: false
+  gitSync:
+    enabled: true
+    repo: ${GIT_REPO_URL}
+    branch: ${GIT_BRANCH}
+    rev: HEAD
+    depth: 1
+    subPath: pipelines/dags
+    period: 30s
+
+# KubernetesExecutor 태스크 파드는 끝나면 지워지므로 로그는 S3 에 남긴다.
+logs:
+  persistence:
+    enabled: false
+
+config:
+  core:
+    load_examples: "False"
+    dags_are_paused_at_creation: "True"
+  logging:
+    remote_logging: "True"
+    remote_base_log_folder: s3://${DATA_BUCKET}/airflow-logs
+    remote_log_conn_id: aws_default
+  kubernetes_executor:
+    delete_worker_pods: "True"
+    delete_worker_pods_on_failure: "False"
+
+# DAG 코드가 읽는 설정값 + 커넥션 (모든 Airflow 컨테이너에 주입된다)
+env:
+  - name: AWS_REGION
+    value: ${AWS_REGION}
+  - name: AWS_DEFAULT_REGION
+    value: ${AWS_REGION}
+  - name: DATA_BUCKET
+    value: ${DATA_BUCKET}
+  - name: SPARK_IMAGE
+    value: ${SPARK_IMAGE}
+  - name: RAY_IMAGE
+    value: ${RAY_IMAGE}
+  - name: RAY_GPU_IMAGE
+    value: ${RAY_GPU_IMAGE}
+  - name: AIRFLOW_CONN_KUBERNETES_DEFAULT
+    value: '{"conn_type": "kubernetes", "extra": {"in_cluster": true}}'
+  - name: AIRFLOW_CONN_AWS_DEFAULT
+    value: '{"conn_type": "aws", "extra": {"region_name": "${AWS_REGION}"}}'
+
+# 각 컴포넌트 ServiceAccount 에 IRSA Role 연결 (S3 원격 로그 + 데이터 적재)
+scheduler:
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: ${PIPELINE_ROLE_ARN}
+workers:
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: ${PIPELINE_ROLE_ARN}
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      memory: 4Gi
+apiServer:
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: ${PIPELINE_ROLE_ARN}
+triggerer:
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: ${PIPELINE_ROLE_ARN}
+dagProcessor:
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: ${PIPELINE_ROLE_ARN}

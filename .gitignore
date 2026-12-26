@@ -1,0 +1,17 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+.terraform.lock.hcl
+
+# workshop
+.workshop.env
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+.DS_Store

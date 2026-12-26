@@ -1,0 +1,10 @@
+# ray-project/kuberay-operator Helm values
+nodeSelector:
+  node-role: system
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 512Mi
+  limits:
+    memory: 1Gi

@@ -1,0 +1,26 @@
+# kubeflow/spark-operator Helm values (envsubst: ${PIPELINE_ROLE_ARN})
+controller:
+  workers: 10
+  nodeSelector:
+    node-role: system
+
+webhook:
+  enable: true
+  nodeSelector:
+    node-role: system
+
+spark:
+  # 오퍼레이터가 SparkApplication 을 감시할 네임스페이스
+  jobNamespaces:
+    - spark
+  serviceAccount:
+    create: true
+    name: spark
+    annotations:
+      eks.amazonaws.com/role-arn: ${PIPELINE_ROLE_ARN}
+  rbac:
+    create: true
+
+prometheus:
+  metrics:
+    enable: true

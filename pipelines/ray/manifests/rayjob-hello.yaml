@@ -1,0 +1,63 @@
+# 모듈 04: KubeRay RayJob 동작 확인
+#   envsubst < pipelines/ray/manifests/rayjob-hello.yaml | kubectl apply -f -
+#
+# RayJob 하나를 만들면 KubeRay 가
+#   1) RayCluster(head 1 + worker N) 를 만들고
+#   2) submitter 파드(K8s Job)로 entrypoint 를 제출하고
+#   3) 잡이 끝나면 ttlSecondsAfterFinished 뒤에 클러스터를 지운다.
+apiVersion: ray.io/v1
+kind: RayJob
+metadata:
+  name: hello-ray
+  namespace: ray
+spec:
+  entrypoint: python /home/ray/pipelines/hello_ray.py
+  shutdownAfterJobFinishes: true
+  ttlSecondsAfterFinished: 300
+  submitterPodTemplate:
+    spec:
+      restartPolicy: Never
+      serviceAccountName: ray
+      nodeSelector:
+        karpenter.sh/nodepool: cpu-compute
+      containers:
+        - name: ray-job-submitter
+          image: ${RAY_IMAGE}
+          resources:
+            requests: { cpu: 500m, memory: 1Gi }
+            limits: { memory: 1Gi }
+  rayClusterSpec:
+    headGroupSpec:
+      rayStartParams:
+        dashboard-host: "0.0.0.0"
+        num-cpus: "0" # head 에는 태스크를 올리지 않는다
+      template:
+        spec:
+          serviceAccountName: ray
+          nodeSelector:
+            karpenter.sh/nodepool: cpu-compute
+          containers:
+            - name: ray-head
+              image: ${RAY_IMAGE}
+              imagePullPolicy: Always
+              resources:
+                requests: { cpu: "2", memory: 8Gi }
+                limits: { cpu: "2", memory: 8Gi }
+    workerGroupSpecs:
+      - groupName: cpu
+        replicas: 3
+        minReplicas: 3
+        maxReplicas: 3
+        rayStartParams: {}
+        template:
+          spec:
+            serviceAccountName: ray
+            nodeSelector:
+              karpenter.sh/nodepool: cpu-compute
+            containers:
+              - name: ray-worker
+                image: ${RAY_IMAGE}
+                imagePullPolicy: Always
+                resources:
+                  requests: { cpu: "4", memory: 16Gi }
+                  limits: { cpu: "4", memory: 16Gi }

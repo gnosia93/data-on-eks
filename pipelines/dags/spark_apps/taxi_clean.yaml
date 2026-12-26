@@ -1,0 +1,52 @@
+# SparkKubernetesOperator 가 Jinja 로 렌더링한 뒤 spark 네임스페이스에 생성한다.
+# {{ cfg.* }} 는 DAG 의 user_defined_macros (include/config.py) 에서 온다.
+apiVersion: sparkoperator.k8s.io/v1beta2
+kind: SparkApplication
+metadata:
+  name: taxi-clean
+  namespace: spark
+spec:
+  type: Python
+  pythonVersion: "3"
+  mode: cluster
+  image: "{{ cfg.SPARK_IMAGE }}"
+  imagePullPolicy: Always
+  mainApplicationFile: local:///opt/spark/work-dir/jobs/taxi_clean.py
+  arguments:
+    - --bucket
+    - "{{ cfg.BUCKET }}"
+    - --months
+    - "{{ cfg.TAXI_MONTHS | join(',') }}"
+  sparkVersion: "3.5.6"
+  sparkConf:
+    spark.hadoop.fs.s3a.aws.credentials.provider: com.amazonaws.auth.WebIdentityTokenCredentialsProvider
+    spark.hadoop.fs.s3a.impl: org.apache.hadoop.fs.s3a.S3AFileSystem
+    spark.hadoop.fs.s3a.fast.upload: "true"
+    spark.hadoop.mapreduce.fileoutputcommitter.algorithm.version: "2"
+    spark.sql.adaptive.enabled: "true"
+    spark.sql.shuffle.partitions: "96"
+    spark.sql.sources.partitionOverwriteMode: static
+  restartPolicy:
+    type: Never
+  driver:
+    cores: 2
+    memory: 4g
+    serviceAccount: spark
+    nodeSelector:
+      karpenter.sh/nodepool: cpu-compute
+    env:
+      - name: AWS_REGION
+        value: "{{ cfg.AWS_REGION }}"
+    labels:
+      workshop/job: taxi-clean
+  executor:
+    instances: 6
+    cores: 4
+    memory: 12g
+    nodeSelector:
+      karpenter.sh/nodepool: cpu-compute
+    env:
+      - name: AWS_REGION
+        value: "{{ cfg.AWS_REGION }}"
+    labels:
+      workshop/job: taxi-clean

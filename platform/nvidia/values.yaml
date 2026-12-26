@@ -1,0 +1,9 @@
+# NVIDIA k8s-device-plugin Helm values
+# 기본 affinity 가 nvidia.com/gpu.present=true 라벨이 붙은 노드에만 데몬셋을 띄우므로
+# Karpenter gpu NodePool 에 그 라벨을 달아 두었다. (infra/karpenter/nodepools.yaml)
+tolerations:
+  - key: nvidia.com/gpu
+    operator: Exists
+    effect: NoSchedule
+  - key: CriticalAddonsOnly
+    operator: Exists
