@@ -13,13 +13,13 @@ variable "cluster_name" {
 variable "cluster_version" {
   description = "EKS Kubernetes 버전"
   type        = string
-  default     = "1.33"
+  default     = "1.36"
 }
 
 variable "karpenter_version" {
   description = "Karpenter Helm 차트 버전"
   type        = string
-  default     = "1.5.0"
+  default     = "1.16.0"
 }
 
 variable "vpc_cidr" {

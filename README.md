@@ -81,12 +81,12 @@ workshop/               모듈별 실습 가이드
 
 | 컴포넌트 | 버전 |
 |---|---|
-| Amazon EKS | 1.33 |
-| Karpenter | 1.5.0 |
-| Apache Airflow | 3.x (Helm chart 1.18.0) |
-| Apache Spark / Spark Operator | 3.5.6 / chart 2.2.1 |
-| Ray / KubeRay | 2.47.1 / 1.4.2 |
-| NVIDIA device plugin | 0.17.1 |
+| Amazon EKS | 1.36 |
+| Karpenter | 1.16.0 |
+| Apache Airflow | 3.2.2 (Helm chart 1.22.0) |
+| Apache Spark / Spark Operator | 4.3.0 / chart 2.6.1 |
+| Ray / KubeRay | 2.61.0 / 1.8.0 |
+| NVIDIA device plugin | 0.20.2 |
 
 버전은 `scripts/versions.env` 와 `infra/terraform/variables.tf` 에서 바꿀 수 있습니다.
 

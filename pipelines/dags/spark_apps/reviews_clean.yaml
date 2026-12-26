@@ -17,12 +17,13 @@ spec:
     - "{{ params.chunk_words }}"
     - --overlap
     - "{{ params.overlap }}"
-  sparkVersion: "3.5.6"
+  sparkVersion: "4.3.0"
   sparkConf:
-    spark.hadoop.fs.s3a.aws.credentials.provider: com.amazonaws.auth.WebIdentityTokenCredentialsProvider
+    spark.hadoop.fs.s3a.aws.credentials.provider: software.amazon.awssdk.auth.credentials.WebIdentityTokenFileCredentialsProvider
     spark.hadoop.fs.s3a.impl: org.apache.hadoop.fs.s3a.S3AFileSystem
     spark.hadoop.fs.s3a.fast.upload: "true"
     spark.sql.adaptive.enabled: "true"
+    spark.sql.ansi.enabled: "false" # Spark 4 는 ANSI 모드가 기본. 원본 데이터의 지저분한 캐스팅을 null 로 처리하려고 끈다
   restartPolicy:
     type: Never
   driver:

@@ -1,4 +1,4 @@
-# apache-airflow/airflow Helm values (Airflow 3.x)
+# apache-airflow/airflow Helm values (chart 1.22.0 / Airflow 3.2.2)
 # envsubst: ${AWS_REGION} ${DATA_BUCKET} ${PIPELINE_ROLE_ARN} ${SPARK_IMAGE} ${RAY_IMAGE} ${RAY_GPU_IMAGE} ${GIT_REPO_URL} ${GIT_BRANCH}
 
 executor: KubernetesExecutor
@@ -76,9 +76,10 @@ scheduler:
     annotations:
       eks.amazonaws.com/role-arn: ${PIPELINE_ROLE_ARN}
 workers:
-  serviceAccount:
-    annotations:
-      eks.amazonaws.com/role-arn: ${PIPELINE_ROLE_ARN}
+  kubernetes: # KubernetesExecutor 태스크 파드 (ServiceAccount: airflow-worker)
+    serviceAccount:
+      annotations:
+        eks.amazonaws.com/role-arn: ${PIPELINE_ROLE_ARN}
   resources:
     requests:
       cpu: 500m

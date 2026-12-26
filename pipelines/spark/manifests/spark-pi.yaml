@@ -13,7 +13,7 @@ spec:
   imagePullPolicy: Always
   mainApplicationFile: local:///opt/spark/examples/src/main/python/pi.py
   arguments: ["1000"]
-  sparkVersion: "3.5.6"
+  sparkVersion: "4.3.0"
   restartPolicy:
     type: Never
   timeToLiveSeconds: 1800

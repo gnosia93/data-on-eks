@@ -14,9 +14,9 @@ echo $DATA_BUCKET $SPARK_IMAGE
 
 | 이미지 | 베이스 | 추가 내용 | 크기 |
 |---|---|---|---|
-| `spark` | `apache/spark:3.5.6-...-python3` | hadoop-aws(S3A) jar, `pipelines/spark/jobs/` | ~1GB |
-| `ray` | `rayproject/ray:2.47.1-py311` | xgboost, boto3, `pipelines/ray/jobs/` | ~3GB |
-| `ray-gpu` | `rayproject/ray:2.47.1-py311-gpu` | torch, sentence-transformers, 임베딩 모델 가중치 | ~12GB |
+| `spark` | `apache/spark:4.3.0-scala2.13-java17-python3-ubuntu` | hadoop-aws 3.5.0 + AWS SDK v2 bundle, `pipelines/spark/jobs/` | ~1GB |
+| `ray` | `rayproject/ray:2.61.0-py312` | xgboost, boto3, `pipelines/ray/jobs/` | ~3GB |
+| `ray-gpu` | `rayproject/ray:2.61.0-py312-gpu` | torch, sentence-transformers, 임베딩 모델 가중치 | ~12GB |
 
 ```bash
 ./scripts/build-images.sh              # 전부 (GPU 이미지가 오래 걸린다)

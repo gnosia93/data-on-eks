@@ -1,9 +1,9 @@
 # Ray CPU 이미지: head / CPU worker / RayJob submitter 공용
-ARG RAY_VERSION=2.47.1
-FROM rayproject/ray:${RAY_VERSION}-py311
+ARG RAY_VERSION=2.61.0
+FROM rayproject/ray:${RAY_VERSION}-py312
 
 RUN pip install --no-cache-dir \
-      "xgboost==2.1.4" \
+      "xgboost==3.5.0" \
       "boto3>=1.35" \
       "s3fs>=2024.6.0"
 

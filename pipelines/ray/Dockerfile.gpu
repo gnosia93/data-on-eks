@@ -1,12 +1,12 @@
 # Ray GPU 이미지: GPU worker 전용 (PyTorch + sentence-transformers)
 # head 는 CPU 이미지를 쓰므로 Ray / Python 버전은 반드시 CPU 이미지와 같아야 한다.
-ARG RAY_VERSION=2.47.1
-FROM rayproject/ray:${RAY_VERSION}-py311-gpu
+ARG RAY_VERSION=2.61.0
+FROM rayproject/ray:${RAY_VERSION}-py312-gpu
 
 RUN pip install --no-cache-dir \
-      "torch==2.5.1" \
-      "sentence-transformers==3.3.1" \
-      "xgboost==2.1.4" \
+      "torch==2.16.0" \
+      "sentence-transformers==6.3.0" \
+      "xgboost==3.5.0" \
       "boto3>=1.35" \
       "s3fs>=2024.6.0"
 

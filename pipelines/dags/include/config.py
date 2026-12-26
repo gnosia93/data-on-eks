@@ -14,9 +14,9 @@ from airflow.sdk import Asset
 cfg = SimpleNamespace(
     AWS_REGION=os.getenv("AWS_REGION", "us-west-2"),
     BUCKET=os.getenv("DATA_BUCKET", "CHANGE-ME"),
-    SPARK_IMAGE=os.getenv("SPARK_IMAGE", "apache/spark:3.5.6"),
-    RAY_IMAGE=os.getenv("RAY_IMAGE", "rayproject/ray:2.47.1-py311"),
-    RAY_GPU_IMAGE=os.getenv("RAY_GPU_IMAGE", "rayproject/ray:2.47.1-py311-gpu"),
+    SPARK_IMAGE=os.getenv("SPARK_IMAGE", "apache/spark:4.3.0"),
+    RAY_IMAGE=os.getenv("RAY_IMAGE", "rayproject/ray:2.61.0-py312"),
+    RAY_GPU_IMAGE=os.getenv("RAY_GPU_IMAGE", "rayproject/ray:2.61.0-py312-gpu"),
     TAXI_MONTHS=["2024-01", "2024-02", "2024-03"],
     SPARK_NAMESPACE="spark",
     RAY_NAMESPACE="ray",

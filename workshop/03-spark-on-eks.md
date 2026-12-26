@@ -70,7 +70,7 @@ S3 접근 설정은 SparkApplication 템플릿([`taxi_clean.yaml`](../pipelines/
 
 ```yaml
 sparkConf:
-  spark.hadoop.fs.s3a.aws.credentials.provider: com.amazonaws.auth.WebIdentityTokenCredentialsProvider
+  spark.hadoop.fs.s3a.aws.credentials.provider: software.amazon.awssdk.auth.credentials.WebIdentityTokenFileCredentialsProvider
 ```
 
 `spark` ServiceAccount 에 붙은 IRSA 토큰으로 S3A 가 인증합니다. 노드 IAM Role 은 쓰지 않습니다.
