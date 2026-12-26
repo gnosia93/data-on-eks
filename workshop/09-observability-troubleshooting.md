@@ -62,16 +62,45 @@ kubectl -n ray logs <head-pod> -c ray-head | tail -50
 - 이미지 pull 이 오래 걸려 `activeDeadlineSeconds`(기본 3시간)를 넘긴 경우는 드뭅니다. 보통은 스크립트 예외이니 드라이버 로그를 먼저 보세요.
 - `OOMKilled`: worker `memory` 를 늘리거나 `batch_size` 를 줄이세요.
 
+### RayJob 이 결과를 다 출력했는데 계속 RUNNING 이다
+
+Ray 2.61 + pyarrow 25 에서는 S3 를 읽은 드라이버 프로세스가 `main()` 이 끝난 뒤 인터프리터 종료 단계
+(Arrow S3 finalize)에서 멈춥니다. 워크샵 잡은 [`job_runner.run()`](../pipelines/ray/jobs/job_runner.py) 으로
+감싸서 결과를 flush 한 뒤 `os._exit()` 로 종료하므로 이 문제가 없습니다. 새 Ray 스크립트를 만들 때도
+`if __name__ == "__main__": run(main)` 패턴을 쓰세요.
+
+### GPU(또는 actor)를 늘렸는데 빨라지지 않는다
+
+`ds.stats()` 에서 `MapBatches(...): N tasks executed` 의 N 을 보세요. 블록 하나는 actor 하나가 처리하므로
+N 이 actor 수보다 작으면 나머지 actor 는 놉니다. `ds.repartition(actor 수 × 4~8)` 로 블록을 나눠 주세요.
+
+### Terraform 이 노드 그룹 생성에서 멈춘다 (`AddressLimitExceeded`)
+
+리전 EIP 쿼터(기본 5개)가 부족해 NAT Gateway 를 못 만든 경우입니다. 노드가 EC2 API 에 접근하지 못해 클러스터에 조인하지 못합니다.
+`aws ec2 describe-addresses` 로 남는 EIP 를 정리하거나 쿼터를 늘린 뒤 다시 `terraform apply` 하세요.
+
 ### Airflow 태스크 로그가 비어 있다
 
 원격 로그는 S3 에 쓰입니다. 태스크 파드의 IRSA 를 확인하세요.
+(Airflow chart 1.22 는 `workers.kubernetes.serviceAccount` 에 annotation 을 넣어도 `airflow-worker` SA 에 반영되지 않습니다.
+이 워크샵은 `workers.serviceAccount.annotations` 를 씁니다.)
 
 ```bash
 kubectl -n airflow get sa airflow-worker -o yaml | grep role-arn
 aws s3 ls s3://$DATA_BUCKET/airflow-logs/ --recursive | tail
 ```
 
-실패한 태스크 파드는 `delete_worker_pods_on_failure: False` 라서 남아 있습니다. `kubectl -n airflow logs <pod>` 로 직접 볼 수 있습니다.
+Airflow 3 에서는 태스크가 실패해도 태스크 파드 자체는 정상 종료되므로 파드가 지워집니다. 원격 로그(S3)가 없으면 로그를 볼 방법이 없으니
+워커 SA 의 IRSA 를 먼저 확인하세요. 로그를 CLI 로 보고 싶다면 REST API 를 씁니다.
+
+```bash
+kubectl -n airflow port-forward svc/airflow-api-server 8080:8080 &
+TOKEN=$(curl -s -X POST localhost:8080/auth/token -H 'Content-Type: application/json' \
+  -d '{"username":"admin","password":"admin"}' | jq -r .access_token)
+curl -s -H "Authorization: Bearer $TOKEN" \
+  "localhost:8080/api/v2/dags/taxi_etl/dagRuns?order_by=-start_date&limit=1" | jq -r '.dag_runs[0].dag_run_id'
+# → .../dagRuns/<run_id>/taskInstances/<task_id>/logs/1?full_content=true
+```
 
 ### Karpenter 가 spot 을 쓰지 않는다
 

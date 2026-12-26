@@ -64,6 +64,12 @@ kubectl get nodeclaims                         # cpu-compute 노드
 ## 3. 결과 확인
 
 - `spark_clean_taxi` 태스크 → **Logs**: driver 출력의 `raw rows / curated rows / dropped ratio`
+
+  ```
+  raw rows      : 9,554,778
+  curated rows  : 8,441,641
+  dropped ratio : 11.65%
+  ```
 - S3:
 
 ```bash

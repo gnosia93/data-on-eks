@@ -116,7 +116,8 @@ def main() -> None:
 
     # 3) 분산 배치 추론
     start = time.time()
-    predictions = trips.map_batches(
+    # 블록 수가 actor 수보다 적으면 일부 actor 는 놀게 된다 → actor 수의 4배로 블록을 나눈다
+    predictions = trips.repartition(args.predictors * 4).map_batches(
         FarePredictor,
         fn_constructor_kwargs={"bucket": args.bucket, "model_key": model_key},
         batch_format="pandas",

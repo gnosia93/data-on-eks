@@ -29,7 +29,7 @@ Python UDF 는 JVM 과 Python 사이 직렬화 비용이 들지만, 고차 함�
 [`embed_reviews.py`](../pipelines/ray/jobs/embeddings/embed_reviews.py)
 
 ```python
-chunks.map_batches(
+chunks.repartition(4 * 8).map_batches(   # 블록을 GPU 수보다 넉넉하게 나눈다 (아래 참고)
     Embedder,                    # __init__ 에서 SentenceTransformer 를 GPU 에 1번 로드
     concurrency=4,               # actor 4개
     num_gpus=1,                  # actor 당 GPU 1장 → GPU worker 4대에 하나씩
@@ -38,6 +38,10 @@ chunks.map_batches(
 )
 ```
 
+- **`repartition` 이 없으면 GPU 1장만 일합니다.** 청크 parquet 는 작아서 읽으면 블록 1개(8.3만 행)가 되고,
+  블록 하나는 actor 하나가 처리하기 때문입니다. 실측: repartition 없음 **571 chunks/s** (Embedder 1 task) →
+  `repartition(32)` **1,911 chunks/s** (32 tasks, GPU 4장). Ray Dashboard 나 `ds.stats()` 의
+  `MapBatches(Embedder): N tasks executed` 로 확인할 수 있습니다.
 - head 와 submitter 는 **CPU 이미지**, GPU worker 만 **GPU 이미지**(torch + 모델 가중치 내장)를 씁니다.
   Ray 와 Python 버전만 같으면 이미지가 달라도 됩니다.
 - GPU worker 파드에는 `RayJobOperator` 가 `nodeSelector: karpenter.sh/nodepool=gpu`, `nvidia.com/gpu` toleration,
@@ -65,7 +69,8 @@ kubectl -n nvidia-device-plugin get pods -o wide        # GPU 노드마다 1개
 kubectl describe node -l workload=gpu | grep -A2 "nvidia.com/gpu"
 ```
 
-> GPU 노드 부팅(약 2분)과 12GB 이미지 pull(약 3~5분) 때문에 Ray worker 가 Running 이 될 때까지 시간이 걸립니다.
+> 실측(ap-northeast-2, g6.2xlarge × 4): GPU 노드 부팅과 이미지(약 11GB) pull 까지 포함해 RayJob 시작부터 종료까지 약 5~6분.
+> GPU 노드 부팅(약 2분)과 이미지 pull(약 3분) 때문에 Ray worker 가 Running 이 될 때까지 시간이 걸립니다.
 
 ## 4. 관찰 포인트
 
@@ -79,12 +84,16 @@ kubectl -n ray exec -it $POD -- nvidia-smi -l 2
 `show_search_demo` 태스크 로그:
 
 ```
-model=BAAI/bge-base-en-v1.5 dim=768 chunks=1xx,xxx gpus=4 -> x,xxx chunks/s
+model=BAAI/bge-base-en-v1.5 dim=768 chunks=83,152 gpus=4 -> 1,911 chunks/s
 
 Q: a heartwarming story that made me cry
-  [0.8xx] (positive) This movie touched my heart ...
+  [0.645] (positive) Who will love my children has changed my heart, it made me cry all the way through, ...
+  [0.639] (positive) I saw this movie as a child and it broke my heart! ...
 Q: terrible acting and a boring plot, waste of money
-  [0.8xx] (negative) ...
+  [0.707] (negative) it really is terrible, from start to finish you'll sit and watch this ridiculous idiot, ...
+  [0.690] (negative) Terrible acting, lame plot, stupid story and just all around terrible movie ...
+Q: stunning visual effects and an epic space battle
+  [0.664] (positive) While a bit preachy on the topic of progress ..., this is still a stunning film ...
 ```
 
 키워드가 일치하지 않아도 의미가 비슷한 리뷰가 검색되고, 질의의 긍정/부정 성격과 검색된 리뷰의 sentiment 가 대체로 맞는 것을 확인하세요.

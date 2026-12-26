@@ -93,6 +93,9 @@ def main() -> None:
     chunks = ray.data.read_parquet(
         f"{base}/curated/imdb_chunks/", columns=["chunk_id", "review_id", "sentiment", "text"]
     )
+    # 작은 parquet 파일들은 읽을 때 블록 1~3개로 합쳐진다. 블록 하나는 actor 하나가 처리하므로
+    # 그대로 두면 GPU 1장만 일한다. GPU 수보다 넉넉하게 블록을 나눠 모든 GPU 에 일을 나눠 준다.
+    chunks = chunks.repartition(args.num_gpus * 8)
 
     start = time.time()
     embedded = chunks.map_batches(

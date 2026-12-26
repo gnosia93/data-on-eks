@@ -24,10 +24,10 @@ Amazon EKS 위에서 **Apache Airflow** 로 **Apache Spark** 와 **Ray Data(Kube
 
 | 파이프라인 (DAG) | 데이터 | Spark | Ray Data | 리소스 |
 |---|---|---|---|---|
-| `taxi_etl` | NYC Taxi 2024 1~3월 (~900만 건) | 정제, 존 조인, 파티셔닝 | – | CPU |
+| `taxi_etl` | NYC Taxi 2024 1~3월 (955만 건 → 정제 후 844만 건) | 정제, 존 조인, 파티셔닝 | – | CPU |
 | `taxi_ray_features` **Lab A** | Spark 결과 (Asset 트리거) | – | 피처 엔지니어링, groupby 집계 | CPU |
 | `taxi_batch_inference` **Lab B** | Spark 결과 (Asset 트리거) | – | XGBoost 학습 + 액터 풀 배치 추론 + 품질 게이트 | CPU |
-| `reviews_embedding` **Lab C** | IMDB 리뷰 5만 건 | HTML 정리, 중복 제거, 청크 분할 | 문장 임베딩 + 시맨틱 검색 | **GPU × 4** |
+| `reviews_embedding` **Lab C** | IMDB 리뷰 5만 건 (→ 청크 8.3만 개) | HTML 정리, 중복 제거, 청크 분할 | 문장 임베딩 + 시맨틱 검색 | **GPU × 4** |
 
 ## 실습 순서
 

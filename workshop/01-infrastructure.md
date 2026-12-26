@@ -41,7 +41,15 @@ aws service-quotas get-service-quota --region us-west-2 \
 부족하면 Service Quotas 콘솔에서 *Running On-Demand G and VT instances* 증설을 요청하세요.
 쿼터를 늘릴 수 없으면 `pipelines/dags/reviews_embedding.py` 의 `NUM_GPU_WORKERS` 를 줄이면 됩니다.
 
-## 4. Terraform 으로 인프라 배포
+## 4. Elastic IP 쿼터 확인
+
+NAT Gateway 에 EIP 1개가 필요합니다. 리전 기본 쿼터는 5개이니 이미 5개를 쓰고 있다면 하나를 정리하세요.
+
+```bash
+aws ec2 describe-addresses --query 'length(Addresses)'
+```
+
+## 5. Terraform 으로 인프라 배포
 
 ```bash
 cd infra/terraform
@@ -63,7 +71,7 @@ terraform apply          # 약 20~25분
 terraform apply -var region=us-east-1 -var cluster_name=my-data-on-eks
 ```
 
-## 5. 클러스터 접속 확인
+## 6. 클러스터 접속 확인
 
 ```bash
 $(terraform output -raw configure_kubectl)
