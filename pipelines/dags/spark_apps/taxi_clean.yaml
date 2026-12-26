@@ -1,5 +1,5 @@
 # SparkKubernetesOperator 가 Jinja 로 렌더링한 뒤 spark 네임스페이스에 생성한다.
-# {{ cfg.* }} 는 DAG 의 user_defined_macros (include/config.py) 에서 온다.
+# 템플릿 안의 cfg.XXX 값은 DAG 의 user_defined_macros (include/config.py) 에서 온다.
 apiVersion: sparkoperator.k8s.io/v1beta2
 kind: SparkApplication
 metadata:
